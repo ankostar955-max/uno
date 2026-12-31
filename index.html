@@ -35,7 +35,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 <div id="colors"><span style="align-self:center">Pilih warna</span><button class="dot red" data-c="red"></button><button class="dot blue" data-c="blue"></button><button class="dot green" data-c="green"></button><button class="dot yellow" data-c="yellow"></button></div>
 <div class="note">Prototype Telegram Web App • 1 pemain melawan 3 bot</div>
 <script>
-const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+var tg=(window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null; if(tg){if(tg.ready)tg.ready();if(tg.expand)tg.expand();}
 const C=['red','blue','green','yellow'],N=['Kamu','Bot A','Bot B','Bot C'];
 let hands,deck,discard,turn,color,drawn,done,uno=false,waitingColor=false;
 const $=x=>document.getElementById(x);
@@ -55,5 +55,5 @@ function play(p,i){if(done||turn!==p)return;let c=hands[p][i];if(!can(c))return;
 function choose(c){color=c;waitingColor=false;$('colors').style.display='none';if(finishIfWon(0))return;next(false)}
 function draw(){if(done||turn!==0||drawn||waitingColor)return;refill();if(deck.length)hands[0].push(deck.pop());drawn=true;say('Kamu mengambil satu kartu. Mainkan jika cocok, atau lewati giliran.');render()}
 function bot(){if(done||turn===0)return;let h=hands[turn],i=h.findIndex(can);if(i<0){refill();if(deck.length)h.push(deck.pop());i=h.findIndex(can)}let skip=false;if(i>=0){let c=h.splice(i,1)[0];discard.push(c);if(c.c==='wild')color=C[Math.floor(Math.random()*4)];else color=c.c;if(c.v==='+2')drawPenalty((turn+1)%4,2);if(c.v==='+4')drawPenalty((turn+1)%4,4);skip=['Skip','Reverse','+2','+4'].includes(c.v);if(finishIfWon(turn))return}next(skip)}
-$('draw').onclick=draw;$('pass').onclick=()=>{if(drawn)next()};$('uno').onclick=()=>{uno=true;say('UNO! Tinggal satu kartu.');render()};$('restart').onclick=start;document.querySelectorAll('.dot').forEach(b=>b.onclick=()=>choose(b.dataset.c));tg?.MainButton?.hide();start();
+$('draw').onclick=draw;$('pass').onclick=()=>{if(drawn)next()};$('uno').onclick=()=>{uno=true;say('UNO! Tinggal satu kartu.');render()};$('restart').onclick=start;document.querySelectorAll('.dot').forEach(b=>b.onclick=()=>choose(b.dataset.c));if(tg && tg.MainButton && tg.MainButton.hide)tg.MainButton.hide();start();
 </script></body></html>
